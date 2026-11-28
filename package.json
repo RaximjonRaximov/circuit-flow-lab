@@ -1,0 +1,25 @@
+{
+  "name": "circuit-flow-lab",
+  "version": "1.0.0",
+  "description": "Interactive Digital Logic Gate Simulator & Circuit Designer with Live Wire Signals & Express API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "logic-gates",
+    "circuit-simulator",
+    "digital-electronics",
+    "boolean-logic",
+    "canvas",
+    "nodejs"
+  ],
+  "author": "Raximjon Raximov",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}

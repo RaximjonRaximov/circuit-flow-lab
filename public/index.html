@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIRCUIT FLOW // Digital Logic Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="circuit-app">
+    <!-- Top Workbench Header -->
+    <header id="top-bar">
+      <div class="brand">
+        <span class="gate-chip"></span>
+        <div class="titles">
+          <h1>CIRCUIT FLOW</h1>
+          <span class="sub">DIGITAL LOGIC GATE SIMULATOR & PCB LAB</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-clock-toggle" class="btn primary-btn">⚡ CLOCK: 2Hz</button>
+        <button id="btn-reset" class="btn secondary-btn">↺ RESET</button>
+        <button id="btn-clear" class="btn danger-btn">🗑️ CLEAR</button>
+        <button id="btn-truth-table" class="btn secondary-btn">📊 TRUTH TABLE</button>
+        <button id="btn-presets" class="btn secondary-btn">PRESETS</button>
+        <button id="btn-save" class="btn-icon" title="Save Circuit">💾</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div id="lab-workspace">
+      <!-- Left Component Palette -->
+      <aside id="palette-sidebar">
+        <div class="palette-group">
+          <h3>INPUT SOURCES</h3>
+          <div class="tool-list">
+            <button class="tool-btn" data-type="switch">🔘 Toggle Switch</button>
+            <button class="tool-btn" data-type="clock">⏱️ Clock Generator</button>
+            <button class="tool-btn" data-type="constant_high">🔺 Constant 1</button>
+          </div>
+        </div>
+
+        <div class="palette-group">
+          <h3>LOGIC GATES</h3>
+          <div class="tool-list">
+            <button class="tool-btn" data-type="and">AND Gate</button>
+            <button class="tool-btn" data-type="or">OR Gate</button>
+            <button class="tool-btn" data-type="not">NOT Gate (Inverter)</button>
+            <button class="tool-btn" data-type="xor">XOR Gate</button>
+            <button class="tool-btn" data-type="nand">NAND Gate</button>
+            <button class="tool-btn" data-type="nor">NOR Gate</button>
+          </div>
+        </div>
+
+        <div class="palette-group">
+          <h3>OUTPUT INDICATORS</h3>
+          <div class="tool-list">
+            <button class="tool-btn" data-type="led">💡 LED Indicator</button>
+            <button class="tool-btn" data-type="buzzer">🔊 Audio Buzzer</button>
+          </div>
+        </div>
+
+        <!-- Wire Guide -->
+        <div class="wire-guide">
+          💡 Click component output pin (right), then click input pin (left) to connect wires. Double click gate to remove.
+        </div>
+      </aside>
+
+      <!-- Center PCB Schematic Canvas -->
+      <main id="schematic-shell">
+        <canvas id="pcb-canvas"></canvas>
+
+        <!-- Live Telemetry Deck -->
+        <div class="hud-telemetry">
+          <div>GATES: <strong id="hud-gates" class="glow-cyan">0</strong></div>
+          <div>WIRES: <strong id="hud-wires" class="glow-yellow">0</strong></div>
+          <div>SIGNALS ACTIVE: <strong id="hud-signals" class="glow-green">0</strong></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Truth Table Modal -->
+    <div id="modal-truth" class="modal-overlay">
+      <div class="modal-card wide-card">
+        <div class="modal-head">
+          <h2>BOOLEAN TRUTH TABLE VERIFICATION</h2>
+          <button id="btn-close-truth" class="btn-close">×</button>
+        </div>
+        <div class="truth-content">
+          <div class="expr-row">
+            <span>EXPRESSION:</span>
+            <input type="text" id="input-expr" value="A ^ B" placeholder="A & B | C">
+            <button id="btn-eval-expr" class="btn-sm">RE-CALCULATE</button>
+          </div>
+          <div class="table-scroll">
+            <table class="truth-table" id="table-truth-grid">
+              <thead>
+                <tr><th>A</th><th>B</th><th>OUTPUT</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>0</td><td>0</td><td class="bit-low">0</td></tr>
+                <tr><td>0</td><td>1</td><td class="bit-high">1</td></tr>
+                <tr><td>1</td><td>0</td><td class="bit-high">1</td></tr>
+                <tr><td>1</td><td>1</td><td class="bit-low">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Presets Modal -->
+    <div id="modal-presets" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>CIRCUIT PRESETS</h2>
+          <button id="btn-close-presets" class="btn-close">×</button>
+        </div>
+        <div class="preset-items">
+          <div class="p-item" data-preset="half_adder">
+            <h3>1-BIT HALF ADDER</h3>
+            <p>XOR gate calculates Sum; AND gate computes Carry bit.</p>
+          </div>
+          <div class="p-item" data-preset="xor_from_nand">
+            <h3>UNIVERSAL XOR (4 NAND)</h3>
+            <p>Constructs full XOR logic purely using universal NAND gates.</p>
+          </div>
+          <div class="p-item" data-preset="sr_latch">
+            <h3>BISTABLE SR LATCH</h3>
+            <p>Cross-coupled NOR gates generating 1-bit static RAM memory.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Circuit Modal -->
+    <div id="modal-save" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>SAVE CIRCUIT SCHEMATIC</h2>
+          <button id="btn-close-save" class="btn-close">×</button>
+        </div>
+        <form id="form-save-circuit">
+          <label for="input-ckt-title">SCHEMATIC TITLE:</label>
+          <input type="text" id="input-ckt-title" placeholder="4-Bit Ripple Carry Adder" required maxlength="35">
+          <label for="input-ckt-author">CIRCUIT ENGINEER:</label>
+          <input type="text" id="input-ckt-author" placeholder="Lead Architect" maxlength="20">
+          <div class="modal-actions">
+            <button type="submit" class="btn primary-btn">STORE IN ARCHIVE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="circuit.js"></script>
+</body>
+</html>
